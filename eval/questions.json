@@ -1,0 +1,22 @@
+[
+  {"question": "Why does the Transformer scale dot-product attention scores by 1/sqrt(d_k) for large values of d_k?", "paper_id": "1706.03762", "pages": [4]},
+  {"question": "How many encoder and decoder layers does the base Transformer use, and what is d_model?", "paper_id": "1706.03762", "pages": [3]},
+  {"question": "What are the two unsupervised pre-training tasks used by BERT, and what percentage of WordPiece tokens are selected for masking?", "paper_id": "1810.04805", "pages": [4]},
+  {"question": "How does BERT handle the 15% of tokens chosen during masked language model pre-training?", "paper_id": "1810.04805", "pages": [4]},
+  {"question": "What are the four main pretraining changes RoBERTa makes compared to the original BERT setup?", "paper_id": "1907.11692", "pages": [1]},
+  {"question": "How does RoBERTa's dynamic masking differ from the original BERT implementation's static masking?", "paper_id": "1907.11692", "pages": [6]},
+  {"question": "What is the default pooling strategy in SBERT, and what two other pooling strategies were evaluated?", "paper_id": "1908.10084", "pages": [3]},
+  {"question": "How many times faster is finding the most similar sentence pair in 10,000 sentences with SBERT compared to BERT/RoBERTa?", "paper_id": "1908.10084", "pages": [1, 2]},
+  {"question": "What is the span-corruption unsupervised objective used in T5, including the corruption rate and mean span length?", "paper_id": "1910.10683", "pages": [13, 24, 36]},
+  {"question": "How does T5 format classification and translation tasks so they share the same text-to-text model and training objective?", "paper_id": "1910.10683", "pages": [3, 8]},
+  {"question": "How does compute-efficient training allocate a fixed compute budget across model size, batch size, and serial steps in neural language models?", "paper_id": "2001.08361", "pages": [3, 4, 16]},
+  {"question": "How is non-embedding training compute C estimated per training token in terms of parameter count N?", "paper_id": "2001.08361", "pages": [7]},
+  {"question": "How does REALM avoid the cold-start problem when training the knowledge retriever and knowledge-augmented encoder?", "paper_id": "2002.08909", "pages": [6]},
+  {"question": "Why does REALM asynchronously refresh the MIPS index during pre-training, and roughly how often does a refresh happen?", "paper_id": "2002.08909", "pages": [5, 8]},
+  {"question": "How does DPR construct in-batch negatives during mini-batch training of the question and passage encoders?", "paper_id": "2004.04906", "pages": [3, 4]},
+  {"question": "Into what passage length and format does DPR split Wikipedia articles for indexing?", "paper_id": "2004.04906", "pages": [4]},
+  {"question": "What is the difference between RAG-Sequence and RAG-Token in how they marginalize over retrieved documents?", "paper_id": "2005.11401", "pages": [3]},
+  {"question": "Which components of RAG are fine-tuned during training, and why is the document encoder kept fixed?", "paper_id": "2005.11401", "pages": [3, 4]},
+  {"question": "Which LoRA rank values were compared on WikiSQL and MultiNLI?", "paper_id": "2106.09685", "pages": [10]},
+  {"question": "How does QLoRA make it possible to finetune a 65B model on a single GPU?", "paper_id": "2305.14314", "pages": [1, 2, 6]}
+]

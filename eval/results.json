@@ -1,0 +1,8 @@
+{
+  "rerank": {
+    "citation_hit": 0.55,
+    "citation_precision": 0.64,
+    "faithfulness": 0.91,
+    "llm_context_precision_without_reference": 0.81
+  }
+}
