@@ -1,3 +1,4 @@
+import os
 import time
 
 from fastapi import FastAPI, HTTPException
@@ -54,3 +55,29 @@ def ask(body: Question) -> dict:
     result["latency_ms"] = round((time.perf_counter() - start) * 1000)
 
     return result
+
+
+@app.get("/ready")
+def readiness():
+    try:
+        from src.config import COLLECTION
+        from src.db import client
+
+        if not os.getenv("GROQ_API_KEY"):
+            raise HTTPException(status_code=503, detail="Groq API key not configured")
+
+        if not client.collection_exists(COLLECTION):
+            raise HTTPException(status_code=503, detail="Collection not found")
+
+        if client.count(COLLECTION).count == 0:
+            raise HTTPException(status_code=503, detail="No documents indexed")
+
+        return {"status": "ready"}
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Readiness check failed")
+
+        raise HTTPException(status_code=503, detail="Vector database unavailable") from None

@@ -1,0 +1,86 @@
+[
+  {
+    "question": "Why does the Transformer scale dot-product attention scores by 1/sqrt(d_k) for large values of d_k?",
+    "labeled": "1706.03762.pdf pages [4]",
+    "cited": [],
+    "answer": "The dot\u2011product between a query and a key grows in magnitude as the dimensionality\u202f\\(d_k\\) increases (its variance is proportional to\u202f\\(d_k\\)). When these large values are fed directly into the softmax, the distribution becomes very peaked and the gradients become extremely small, which harms learning. To keep the softmax in a region with healthier gradients, the Transformer divides the raw dot\u2011product scores by \\(\\sqrt{d_k}\\) before applying softmax. This scaling counteracts the growth of the dot\u2011product magnitude for large\u202f\\(d_k\\) and stabilizes training\u30101\u2020L1-L4\u3011\u30102\u2020L1-L4\u3011."
+  },
+  {
+    "question": "How many encoder and decoder layers does the base Transformer use, and what is d_model?",
+    "labeled": "1706.03762.pdf pages [3]",
+    "cited": [
+      "1910.10683.pdf p.20",
+      "1706.03762.pdf p.3"
+    ],
+    "answer": "The original \u201cbase\u201d Transformer model is built with six identical encoder layers and six identical decoder layers (a total of 12 layers)\u202f[1][3].  All of the sub\u2011layers (including the embeddings) use a model dimension of 512, i.e.,\u202fd\u2098\u2092\ud835\udcb9\u2091\u2097\u202f=\u202f512\u202f[3]."
+  },
+  {
+    "question": "What are the two unsupervised pre-training tasks used by BERT, and what percentage of WordPiece tokens are selected for masking?",
+    "labeled": "1810.04805.pdf pages [4]",
+    "cited": [
+      "1907.11692.pdf p.2",
+      "1810.04805.pdf p.4"
+    ],
+    "answer": "BERT is pretrained with two unsupervised objectives: (1) masked language modeling (MLM) and (2) next\u2011sentence prediction\u202f[1]. During pretraining it uniformly selects 15\u202f% of the input WordPiece tokens for possible masking\u202f[1][2]."
+  },
+  {
+    "question": "How does BERT handle the 15% of tokens chosen during masked language model pre-training?",
+    "labeled": "1810.04805.pdf pages [4]",
+    "cited": [
+      "1907.11692.pdf p.2",
+      "1810.04805.pdf p.4"
+    ],
+    "answer": "BERT first uniformly samples 15\u202f% of the tokens in each input sequence as candidates for prediction. For each selected token it then applies three possible replacements: 80\u202f% of the time the token is swapped for the special\u202f[MASK] token, 10\u202f% of the time it is left unchanged, and the remaining 10\u202f% of the time it is replaced by a randomly chosen token from the vocabulary. The model is trained with a cross\u2011entropy loss to predict the original token for these positions\u202f[1][2]."
+  },
+  {
+    "question": "What are the four main pretraining changes RoBERTa makes compared to the original BERT setup?",
+    "labeled": "1907.11692.pdf pages [1]",
+    "cited": [
+      "1907.11692.pdf p.10",
+      "1907.11692.pdf p.1",
+      "1907.11692.pdf p.6"
+    ],
+    "answer": "RoBERTa\u2019s pre\u2011training differs from the original BERT recipe in four key ways:  \n\n1. **Longer training with larger batches and more data** \u2013 the model is trained for many more steps, using bigger mini\u2011batches and a larger corpus.  \n2. **Removal of the next\u2011sentence\u2011prediction (NSP) objective** \u2013 RoBERTa discards the NSP loss that BERT uses.  \n3. **Training on longer input sequences** \u2013 the maximum sequence length is increased during pre\u2011training.  \n4. **Dynamic masking of tokens** \u2013 the masking pattern is changed on\u2011the\u2011fly rather than being fixed for each example.  \n\nThese four modifications are described in the RoBERTa papers\u202f[2][3][5]."
+  },
+  {
+    "question": "How does RoBERTa's dynamic masking differ from the original BERT implementation's static masking?",
+    "labeled": "1907.11692.pdf pages [4]",
+    "cited": [
+      "1907.11692.pdf p.4",
+      "1907.11692.pdf p.6",
+      "1907.11692.pdf p.2"
+    ],
+    "answer": "RoBERTa replaces BERT\u2019s \u201cstatic\u201d masking with a truly \u201cdynamic\u201d one. In the original BERT code the mask for each training sentence is created once during preprocessing and then reused for the whole training run; to get any variation the data are duplicated many times so that each sequence is seen with a few different pre\u2011computed masks (each sequence is seen with the same mask four times over 40 epochs)\u202f[4][2]. RoBERTa instead generates a fresh masking pattern every time a sequence is fed to the model, so the mask changes on each pass and does not rely on duplicated data\u202f[2][3]. This dynamic masking is one of the key changes that RoBERTa introduces over BERT."
+  },
+  {
+    "question": "What is the default pooling strategy in SBERT, and what two other pooling strategies were evaluated?",
+    "labeled": "1908.10084.pdf pages [3, 7]",
+    "cited": [],
+    "answer": "The default pooling strategy in SBERT is the **MEAN** pooling of all output vectors. The two additional pooling strategies that were evaluated are **CLS\u2011token pooling** and **MAX\u2011over\u2011time pooling**\u30102\u3011."
+  },
+  {
+    "question": "How many times faster is finding the most similar sentence pair in 10,000 sentences with SBERT compared to BERT/RoBERTa?",
+    "labeled": "1908.10084.pdf pages [1, 2]",
+    "cited": [
+      "1908.10084.pdf p.2",
+      "1908.10084.pdf p.1"
+    ],
+    "answer": "Finding the most similar pair among 10\u202f000 sentences drops from roughly\u202f65\u202fhours with BERT/RoBERTa to about\u202f5\u202fseconds with SBERT.\u202fSince\u202f65\u202fhours\u202f\u2248\u202f234\u202f000\u202fseconds, SBERT is roughly\u202f234\u202f000\u202f\u00f7\u202f5\u202f\u2248\u202f46\u202f800\u202ftimes faster\u202f[1][2]."
+  },
+  {
+    "question": "What is the span-corruption unsupervised objective used in T5, including the corruption rate and mean span length?",
+    "labeled": "1910.10683.pdf pages [13, 24, 36]",
+    "cited": [],
+    "answer": "The T5 pre\u2011training uses a span\u2011corruption objective in which\u202f15\u202f% of the tokens in each input sequence are randomly selected for corruption, and the corrupted tokens are grouped into contiguous spans whose average length is about three tokens (the authors evaluated average span lengths of 2,\u202f3,\u202f5 and\u202f10 and found the 3\u2011token span to give the best overall performance)\u30101\u2020L1-L4\u3011\u30103\u2020L1-L3\u3011"
+  },
+  {
+    "question": "How does T5 format classification and translation tasks so they share the same text-to-text model and training objective?",
+    "labeled": "1910.10683.pdf pages [3, 8]",
+    "cited": [
+      "1910.10683.pdf p.3",
+      "1910.10683.pdf p.8",
+      "2104.08691.pdf p.2"
+    ],
+    "answer": "T5 treats every NLP problem as a \u201ctext\u2011to\u2011text\u201d problem.  For each task a short, human\u2011readable prefix is added to the input to tell the model what to do, and the model is trained with a single maximum\u2011likelihood objective (teacher\u2011forcing) regardless of the downstream task.  \n\n* **Translation** \u2013 The input sequence is the translation prompt plus the source sentence, e.g.\u202f\u201ctranslate English to German:\u202fThat is good.\u201d\u202fThe target is the translated sentence (\u201cDas ist gut.\u201d).  The model therefore learns to generate the appropriate output text from the prefixed input.  \n\n* **Classification** \u2013 The input also receives a task\u2011specific prefix (e.g., \u201cmnli:\u202fpremise \u2026 hypothesis \u2026\u201d), and the model is trained to emit a single word that corresponds to the class label (such as \u201centailment\u201d, \u201ccontradiction\u201d, or \u201cneutral\u201d).  Thus classification is handled as conditional text generation of a label token.  \n\nBecause both tasks are expressed as \u201cinput text \u2192 output text\u201d and are optimized with the same maximum\u2011likelihood loss, a single encoder\u2011decoder model can be fine\u2011tuned on any of them using the same training pipeline\u202f[2][3][1]."
+  }
+]

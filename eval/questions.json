@@ -1,22 +1,557 @@
 [
-  {"question": "Why does the Transformer scale dot-product attention scores by 1/sqrt(d_k) for large values of d_k?", "paper_id": "1706.03762", "pages": [4]},
-  {"question": "How many encoder and decoder layers does the base Transformer use, and what is d_model?", "paper_id": "1706.03762", "pages": [3]},
-  {"question": "What are the two unsupervised pre-training tasks used by BERT, and what percentage of WordPiece tokens are selected for masking?", "paper_id": "1810.04805", "pages": [4]},
-  {"question": "How does BERT handle the 15% of tokens chosen during masked language model pre-training?", "paper_id": "1810.04805", "pages": [4]},
-  {"question": "What are the four main pretraining changes RoBERTa makes compared to the original BERT setup?", "paper_id": "1907.11692", "pages": [1]},
-  {"question": "How does RoBERTa's dynamic masking differ from the original BERT implementation's static masking?", "paper_id": "1907.11692", "pages": [6]},
-  {"question": "What is the default pooling strategy in SBERT, and what two other pooling strategies were evaluated?", "paper_id": "1908.10084", "pages": [3]},
-  {"question": "How many times faster is finding the most similar sentence pair in 10,000 sentences with SBERT compared to BERT/RoBERTa?", "paper_id": "1908.10084", "pages": [1, 2]},
-  {"question": "What is the span-corruption unsupervised objective used in T5, including the corruption rate and mean span length?", "paper_id": "1910.10683", "pages": [13, 24, 36]},
-  {"question": "How does T5 format classification and translation tasks so they share the same text-to-text model and training objective?", "paper_id": "1910.10683", "pages": [3, 8]},
-  {"question": "How does compute-efficient training allocate a fixed compute budget across model size, batch size, and serial steps in neural language models?", "paper_id": "2001.08361", "pages": [3, 4, 16]},
-  {"question": "How is non-embedding training compute C estimated per training token in terms of parameter count N?", "paper_id": "2001.08361", "pages": [7]},
-  {"question": "How does REALM avoid the cold-start problem when training the knowledge retriever and knowledge-augmented encoder?", "paper_id": "2002.08909", "pages": [6]},
-  {"question": "Why does REALM asynchronously refresh the MIPS index during pre-training, and roughly how often does a refresh happen?", "paper_id": "2002.08909", "pages": [5, 8]},
-  {"question": "How does DPR construct in-batch negatives during mini-batch training of the question and passage encoders?", "paper_id": "2004.04906", "pages": [3, 4]},
-  {"question": "Into what passage length and format does DPR split Wikipedia articles for indexing?", "paper_id": "2004.04906", "pages": [4]},
-  {"question": "What is the difference between RAG-Sequence and RAG-Token in how they marginalize over retrieved documents?", "paper_id": "2005.11401", "pages": [3]},
-  {"question": "Which components of RAG are fine-tuned during training, and why is the document encoder kept fixed?", "paper_id": "2005.11401", "pages": [3, 4]},
-  {"question": "Which LoRA rank values were compared on WikiSQL and MultiNLI?", "paper_id": "2106.09685", "pages": [10]},
-  {"question": "How does QLoRA make it possible to finetune a 65B model on a single GPU?", "paper_id": "2305.14314", "pages": [1, 2, 6]}
+  {
+    "question": "Why does the Transformer scale dot-product attention scores by 1/sqrt(d_k) for large values of d_k?",
+    "paper_id": "1706.03762",
+    "pages": [
+      4
+    ],
+    "reference_answer": "Without scaling, dot products tend to become large as the key dimension increases, saturating softmax and making its gradients small. Dividing by the square root of d_k counteracts this.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How many encoder and decoder layers does the base Transformer use, and what is d_model?",
+    "paper_id": "1706.03762",
+    "pages": [
+      3
+    ],
+    "reference_answer": "Six encoder layers and six decoder layers; d_model is 512.",
+    "category": "numerical"
+  },
+  {
+    "question": "What are the two unsupervised pre-training tasks used by BERT, and what percentage of WordPiece tokens are selected for masking?",
+    "paper_id": "1810.04805",
+    "pages": [
+      4
+    ],
+    "reference_answer": "Masked language modeling and next sentence prediction; 15% of WordPiece tokens are selected at random.",
+    "category": "factual"
+  },
+  {
+    "question": "How does BERT handle the 15% of tokens chosen during masked language model pre-training?",
+    "paper_id": "1810.04805",
+    "pages": [
+      4
+    ],
+    "reference_answer": "Of selected tokens, 80% are replaced by the mask token, 10% by a random token, and 10% are left unchanged. The original token is the prediction target.",
+    "category": "numerical"
+  },
+  {
+    "question": "What are the four main pretraining changes RoBERTa makes compared to the original BERT setup?",
+    "paper_id": "1907.11692",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Train longer with more data and larger batches, remove next sentence prediction, use longer sequences, and change masking patterns dynamically.",
+    "category": "factual"
+  },
+  {
+    "question": "How does RoBERTa's dynamic masking differ from the original BERT implementation's static masking?",
+    "paper_id": "1907.11692",
+    "pages": [
+      4
+    ],
+    "reference_answer": "Original BERT generates masks during preprocessing and reuses them; RoBERTa generates a new masking pattern when a sequence is fed to the model.",
+    "category": "comparison"
+  },
+  {
+    "question": "What is the default pooling strategy in SBERT, and what two other pooling strategies were evaluated?",
+    "paper_id": "1908.10084",
+    "pages": [
+      3,
+      7
+    ],
+    "reference_answer": "Mean pooling is the default; max pooling and the CLS token representation were also evaluated.",
+    "category": "factual"
+  },
+  {
+    "question": "How many times faster is finding the most similar sentence pair in 10,000 sentences with SBERT compared to BERT/RoBERTa?",
+    "paper_id": "1908.10084",
+    "pages": [
+      1,
+      2
+    ],
+    "reference_answer": "Roughly 46,800 times faster: 65 hours divided by about five seconds (approximately 0.01 additional seconds for cosine similarity in the detailed calculation).",
+    "category": "numerical"
+  },
+  {
+    "question": "What is the span-corruption unsupervised objective used in T5, including the corruption rate and mean span length?",
+    "paper_id": "1910.10683",
+    "pages": [
+      13,
+      24,
+      36
+    ],
+    "reference_answer": "Replace spans of corrupted tokens with unique sentinel tokens and predict the removed spans, separated by sentinels. T5 uses 15% corruption and an average span length of three tokens.",
+    "category": "factual"
+  },
+  {
+    "question": "How does T5 format classification and translation tasks so they share the same text-to-text model and training objective?",
+    "paper_id": "1910.10683",
+    "pages": [
+      3,
+      8
+    ],
+    "reference_answer": "Both tasks are represented as text input and text output. Classification predicts a textual label and translation predicts the translated text, using the same sequence-to-sequence objective.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How does compute-efficient training allocate a fixed compute budget across model size, batch size, and serial steps in neural language models?",
+    "paper_id": "2001.08361",
+    "pages": [
+      3,
+      4,
+      16
+    ],
+    "reference_answer": "In the reported scaling-law regime, most additional compute should go into model size, with a comparatively small increase in data largely accommodated by larger batches and very little increase in serial steps.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How is non-embedding training compute C estimated per training token in terms of parameter count N?",
+    "paper_id": "2001.08361",
+    "pages": [
+      7
+    ],
+    "reference_answer": "Approximately 6N floating-point operations per training token, where N is the non-embedding parameter count.",
+    "category": "numerical"
+  },
+  {
+    "question": "How does REALM avoid the cold-start problem when training the knowledge retriever and knowledge-augmented encoder?",
+    "paper_id": "2002.08909",
+    "pages": [
+      5
+    ],
+    "reference_answer": "Warm-start the query and document encoders with the Inverse Cloze Task, and initialize the knowledge-augmented encoder from uncased BERT-base.",
+    "category": "conceptual"
+  },
+  {
+    "question": "Why does REALM asynchronously refresh the MIPS index during pre-training, and roughly how often does a refresh happen?",
+    "paper_id": "2002.08909",
+    "pages": [
+      5,
+      8
+    ],
+    "reference_answer": "As the document encoder changes, previously indexed vectors become stale. A parallel process recomputes document embeddings and rebuilds the MIPS index approximately every 500 training steps.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How does DPR construct in-batch negatives during mini-batch training of the question and passage encoders?",
+    "paper_id": "2004.04906",
+    "pages": [
+      3,
+      4
+    ],
+    "reference_answer": "For a batch of B questions and their corresponding positive passages, each question treats its own paired passage as positive and the other B-1 passages in the batch as negatives.",
+    "category": "conceptual"
+  },
+  {
+    "question": "Into what passage length and format does DPR split Wikipedia articles for indexing?",
+    "paper_id": "2004.04906",
+    "pages": [
+      4
+    ],
+    "reference_answer": "Non-overlapping blocks of 100 words, with the article title and a separator token prepended to each passage.",
+    "category": "numerical"
+  },
+  {
+    "question": "What is the difference between RAG-Sequence and RAG-Token in how they marginalize over retrieved documents?",
+    "paper_id": "2005.11401",
+    "pages": [
+      3
+    ],
+    "reference_answer": "RAG-Sequence marginalizes over a single latent document for the whole output sequence; RAG-Token marginalizes over documents separately for each output token.",
+    "category": "comparison"
+  },
+  {
+    "question": "Which components of RAG are fine-tuned during training, and why is the document encoder kept fixed?",
+    "paper_id": "2005.11401",
+    "pages": [
+      4
+    ],
+    "reference_answer": "The query encoder and generator are fine-tuned; the document encoder and its index remain fixed because updating document embeddings and rebuilding the index is expensive.",
+    "category": "conceptual"
+  },
+  {
+    "question": "Which LoRA rank values were compared on WikiSQL and MultiNLI?",
+    "paper_id": "2106.09685",
+    "pages": [
+      10
+    ],
+    "reference_answer": "The compared ranks are 1, 2, 4, 8, and 64.",
+    "category": "numerical"
+  },
+  {
+    "question": "How does QLoRA make it possible to finetune a 65B model on a single GPU?",
+    "paper_id": "2305.14314",
+    "pages": [
+      1,
+      2,
+      6
+    ],
+    "reference_answer": "QLoRA freezes the pretrained model in 4-bit quantized form and trains low-rank adapters. NF4 quantization, double quantization, and paged optimizers reduce memory use, allowing fine-tuning a 65B model on one 48GB GPU.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How does ColBERT aggregate token-level similarities into a single query-document score?",
+    "paper_id": "2004.12832",
+    "pages": [
+      2
+    ],
+    "reference_answer": "For each query token, take its maximum similarity to any document token, then sum those maximum similarities across query tokens.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How many parameters does GPT-3 have, and are its weights updated when it performs few-shot tasks in the paper?",
+    "paper_id": "2005.14165",
+    "pages": [
+      1
+    ],
+    "reference_answer": "175 billion parameters. The model uses examples in its input context without gradient updates or task-specific fine-tuning.",
+    "category": "numerical"
+  },
+  {
+    "question": "In Fusion-in-Decoder, where are retrieved passages processed separately and where is their evidence combined?",
+    "paper_id": "2007.01282",
+    "pages": [
+      3
+    ],
+    "reference_answer": "The encoder processes each question-title-passage combination independently. The decoder attends jointly to the concatenated passage representations.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How many subject tasks did the original Massive Multitask Language Understanding benchmark include?",
+    "paper_id": "2009.03300",
+    "pages": [
+      1
+    ],
+    "reference_answer": "57 tasks, spanning areas such as mathematics, computer science, law, history, and ethics.",
+    "category": "numerical"
+  },
+  {
+    "question": "How does prefix-tuning differ from full fine-tuning in terms of which parameters are trained?",
+    "paper_id": "2101.00190",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Prefix-tuning freezes the original model and optimizes a small continuous task-specific prefix instead of modifying all pretrained weights.",
+    "category": "comparison"
+  },
+  {
+    "question": "What happens to the performance gap between soft prompt tuning and full model tuning as the T5 model size grows?",
+    "paper_id": "2104.08691",
+    "pages": [
+      1
+    ],
+    "reference_answer": "The gap becomes smaller as model size increases; at sufficiently large scales, prompt tuning approaches full model tuning performance.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How does rotary position embedding represent position while enabling attention to depend on relative token distances?",
+    "paper_id": "2104.09864",
+    "pages": [
+      1
+    ],
+    "reference_answer": "It rotates representations according to absolute position so that the attention interaction encodes relative positional dependence.",
+    "category": "conceptual"
+  },
+  {
+    "question": "On how many of the 25 evaluated datasets did the original FLAN model outperform zero-shot GPT-3 175B?",
+    "paper_id": "2109.01652",
+    "pages": [
+      1
+    ],
+    "reference_answer": "20 of 25 datasets.",
+    "category": "numerical"
+  },
+  {
+    "question": "Which two techniques does ColBERTv2 introduce to reduce the storage cost and improve the quality of late-interaction retrieval?",
+    "paper_id": "2112.01488",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Residual compression reduces representation storage, and denoised supervision improves the learned retriever.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How large was the RETRO retrieval database, and how did its model parameter count compare with GPT-3 and Jurassic-1 in the reported comparison?",
+    "paper_id": "2112.04426",
+    "pages": [
+      1
+    ],
+    "reference_answer": "The database contained two trillion tokens; RETRO obtained comparable results on the Pile with roughly 25 times fewer parameters.",
+    "category": "numerical"
+  },
+  {
+    "question": "On how many of the 15 BEIR datasets did the unsupervised contrastive retriever outperform BM25 at Recall@100?",
+    "paper_id": "2112.09118",
+    "pages": [
+      1
+    ],
+    "reference_answer": "11 of the 15 datasets.",
+    "category": "numerical"
+  },
+  {
+    "question": "What evidence does WebGPT require models to collect during browsing, and on which question dataset was it trained and evaluated?",
+    "paper_id": "2112.09332",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Models collect supporting references while browsing. The study uses ELI5 questions from Reddit.",
+    "category": "factual"
+  },
+  {
+    "question": "How is chain-of-thought prompting different from ordinary few-shot prompting in the study by Wei and colleagues?",
+    "paper_id": "2201.11903",
+    "pages": [
+      1
+    ],
+    "reference_answer": "The demonstrations include intermediate reasoning steps before the final answer, rather than supplying only input-answer examples.",
+    "category": "conceptual"
+  },
+  {
+    "question": "What sequence of training steps is used to align GPT-3 with user intent in the InstructGPT study?",
+    "paper_id": "2203.02155",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Collect human demonstrations and perform supervised fine-tuning; collect human rankings of outputs and use preference-based reinforcement learning to further improve the model.",
+    "category": "factual"
+  },
+  {
+    "question": "How does self-consistency decoding differ from greedy chain-of-thought decoding?",
+    "paper_id": "2203.11171",
+    "pages": [
+      1
+    ],
+    "reference_answer": "It samples multiple reasoning paths and aggregates their final answers to choose the most consistent result, instead of committing to one greedy reasoning path.",
+    "category": "comparison"
+  },
+  {
+    "question": "Why does the original FlashAttention algorithm use tiling, and does it approximate attention?",
+    "paper_id": "2205.14135",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Tiling reduces transfers between GPU high-bandwidth memory and on-chip SRAM. The original FlashAttention algorithm computes exact attention.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How do reasoning and actions complement each other in the ReAct framework?",
+    "paper_id": "2210.03629",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Reasoning helps track and revise plans and deal with exceptions; actions interact with external sources or environments to obtain information.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How many embedding task types, datasets, and languages were covered by the original MTEB benchmark?",
+    "paper_id": "2210.07316",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Eight task types, 58 datasets, and 112 languages.",
+    "category": "numerical"
+  },
+  {
+    "question": "Which three instruction-finetuning scaling factors are studied in the Flan-PaLM and Flan-T5 paper?",
+    "paper_id": "2210.11416",
+    "pages": [
+      1
+    ],
+    "reference_answer": "The number of instruction tasks, model size, and fine-tuning using chain-of-thought data.",
+    "category": "factual"
+  },
+  {
+    "question": "What supervision source and training approach are used to learn the E5 embedding family?",
+    "paper_id": "2212.03533",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Contrastive pretraining with weak supervision from a large curated set of text pairs called CCPairs.",
+    "category": "factual"
+  },
+  {
+    "question": "How does HyDE use a language model and a dense encoder to perform retrieval without labeled relevance examples?",
+    "paper_id": "2212.10496",
+    "pages": [
+      1
+    ],
+    "reference_answer": "An instruction-following model creates a hypothetical relevant document from the query. A dense encoder embeds it and retrieves nearby real documents from the corpus.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How does Self-Instruct improve an existing model using its own generated data?",
+    "paper_id": "2212.10560",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Generate instructions and associated inputs and outputs, filter invalid or overly similar examples, and then fine-tune the model on the retained examples.",
+    "category": "conceptual"
+  },
+  {
+    "question": "What parameter-size range did the original LLaMA model family cover?",
+    "paper_id": "2302.13971",
+    "pages": [
+      1
+    ],
+    "reference_answer": "7 billion to 65 billion parameters.",
+    "category": "numerical"
+  },
+  {
+    "question": "How does FLARE formulate a new retrieval query during long-form generation?",
+    "paper_id": "2305.06983",
+    "pages": [
+      1
+    ],
+    "reference_answer": "It predicts an upcoming sentence, uses that predicted content to retrieve relevant information, and can regenerate the sentence when uncertain tokens indicate retrieval is needed.",
+    "category": "conceptual"
+  },
+  {
+    "question": "What capability does Tree of Thoughts add beyond a single left-to-right chain of thought?",
+    "paper_id": "2305.10601",
+    "pages": [
+      1
+    ],
+    "reference_answer": "It explores multiple coherent intermediate thought paths, evaluates alternative choices, and can look ahead or backtrack to find better solutions.",
+    "category": "comparison"
+  },
+  {
+    "question": "How many curated prompt-response examples were used to train LIMA, and did the study use reinforcement learning or preference modeling?",
+    "paper_id": "2305.11206",
+    "pages": [
+      1
+    ],
+    "reference_answer": "1,000 examples, using supervised training without reinforcement learning or human preference modeling.",
+    "category": "numerical"
+  },
+  {
+    "question": "How are existing multi-head attention checkpoints converted to grouped-query attention before further pretraining?",
+    "paper_id": "2305.13245",
+    "pages": [
+      2,
+      3
+    ],
+    "reference_answer": "Mean-pool the key and value heads within their respective groups to form the new GQA heads, then continue pretraining.",
+    "category": "comparison"
+  },
+  {
+    "question": "What does Direct Preference Optimization change about the usual reward-model-based RLHF procedure?",
+    "paper_id": "2305.18290",
+    "pages": [
+      1
+    ],
+    "reference_answer": "It optimizes a preference-based classification objective directly, avoiding explicit reward-model fitting and reinforcement learning during policy fine-tuning.",
+    "category": "conceptual"
+  },
+  {
+    "question": "What three judge biases does the MT-Bench and Chatbot Arena paper highlight?",
+    "paper_id": "2306.05685",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Position bias, verbosity bias, and self-enhancement bias.",
+    "category": "factual"
+  },
+  {
+    "question": "What happens when relevant information is placed in the middle rather than near either end of a long context?",
+    "paper_id": "2307.03172",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Performance often declines in the middle compared with the beginning or end, even for models designed to handle long contexts.",
+    "category": "conceptual"
+  },
+  {
+    "question": "Approximately how much faster did FlashAttention-2 run than the original FlashAttention in the reported comparison?",
+    "paper_id": "2307.08691",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Approximately twice as fast, while using better work partitioning.",
+    "category": "numerical"
+  },
+  {
+    "question": "What distinguishes Llama 2-Chat from the base Llama 2 models?",
+    "paper_id": "2307.09288",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Llama 2-Chat consists of fine-tuned versions of Llama 2 optimized for dialogue.",
+    "category": "factual"
+  },
+  {
+    "question": "What are the three main resources provided by C-Pack for Chinese text embeddings?",
+    "paper_id": "2309.07597",
+    "pages": [
+      1
+    ],
+    "reference_answer": "C-MTP training data, the C-MTEB benchmark, and the BGE embedding model family.",
+    "category": "factual"
+  },
+  {
+    "question": "Which aspects of a RAG pipeline does the original Ragas framework aim to evaluate without reference annotations?",
+    "paper_id": "2309.15217",
+    "pages": [
+      1
+    ],
+    "reference_answer": "The relevance and focus of retrieval, how faithfully the generator uses retrieved context, and the quality of generated answers.",
+    "category": "conceptual"
+  },
+  {
+    "question": "How does the rolling buffer cache in Mistral 7B limit key-value cache growth?",
+    "paper_id": "2310.06825",
+    "pages": [
+      2,
+      3
+    ],
+    "reference_answer": "It stores keys and values at position i modulo the fixed sliding-window size W, overwriting older entries once the window is full.",
+    "category": "factual"
+  },
+  {
+    "question": "How does Self-RAG avoid retrieving the same fixed number of passages for every input?",
+    "paper_id": "2310.11511",
+    "pages": [
+      1
+    ],
+    "reference_answer": "The model learns to retrieve when needed and uses reflection tokens to assess retrieved information and its own generation.",
+    "category": "conceptual"
+  },
+  {
+    "question": "What three RAG paradigms are distinguished in the survey Retrieval-Augmented Generation for Large Language Models?",
+    "paper_id": "2312.10997",
+    "pages": [
+      1
+    ],
+    "reference_answer": "Naive RAG, Advanced RAG, and Modular RAG.",
+    "category": "factual"
+  },
+  {
+    "question": "How many experts are available in each Mixtral 8x7B layer, and how many are activated for each token?",
+    "paper_id": "2401.04088",
+    "pages": [
+      1,
+      2
+    ],
+    "reference_answer": "Eight feedforward experts are available and two are selected for each token at each layer.",
+    "category": "numerical"
+  },
+  {
+    "question": "What does Corrective RAG do when its retrieval evaluator classifies retrieved documents as correct or incorrect?",
+    "paper_id": "2401.15884",
+    "pages": [
+      3,
+      4
+    ],
+    "reference_answer": "For correct retrieval, refine retrieved documents into useful knowledge strips. For incorrect retrieval, discard the retrieved documents and use web search to obtain replacement knowledge.",
+    "category": "conceptual"
+  },
+  {
+    "question": "Why does the Transformer use several attention heads instead of a single attention head?",
+    "paper_id": "1706.03762",
+    "pages": [
+      5
+    ],
+    "reference_answer": "Multiple heads can attend to information in different representation subspaces and positions simultaneously, whereas a single head can lose distinctions through averaging.",
+    "category": "conceptual"
+  }
 ]

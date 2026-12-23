@@ -20,7 +20,7 @@ DENSE_SIZE = 384
 RERANK_MODEL = "BAAI/bge-reranker-base"
 RETRIEVE_K = 30
 
-QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
+QDRANT_URL = os.getenv("QDRANT_URL", "http://127.0.0.1:6333")
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
 LLM_MODEL = "openai/gpt-oss-120b"

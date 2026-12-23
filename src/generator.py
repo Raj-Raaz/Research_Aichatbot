@@ -39,7 +39,10 @@ def answer(question: str, use_cache: bool = True, use_reranker: bool = USE_RERAN
             return cached
 
     hits = retrieve_context(question, use_reranker)
-    response = Groq().chat.completions.create(
+
+    client = Groq(timeout=30.0, max_retries=1)
+
+    response = client.chat.completions.create(
         model=LLM_MODEL,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
@@ -47,7 +50,9 @@ def answer(question: str, use_cache: bool = True, use_reranker: bool = USE_RERAN
         ],
         temperature=0,
     )
+
     text = response.choices[0].message.content
+
     result = {
         "answer": text,
         "citations": extract_citations(text, hits),
@@ -55,10 +60,9 @@ def answer(question: str, use_cache: bool = True, use_reranker: bool = USE_RERAN
         "cached": False,
     }
 
-    if use_cache and (result["citations"] or text.strip() == NOT_FOUND):
+    if use_cache and result["citations"] and text.strip() != NOT_FOUND:
         store(question, result)
     return result
-
 
 if __name__ == "__main__":
     import sys
@@ -69,8 +73,10 @@ if __name__ == "__main__":
     elapsed = time.perf_counter() - start
 
     print(result["answer"], "\n")
+
     for c in result["citations"]:
         print(f"[{c['number']}] {c['paper']} p.{c['page']}")
 
     source = f"cache (similarity {result['similarity']:.2f})" if result["cached"] else "fresh"
+
     print(f"\n{source} | {elapsed:.2f}s")

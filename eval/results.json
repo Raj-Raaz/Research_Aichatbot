@@ -1,8 +1,14 @@
 {
   "rerank": {
-    "citation_hit": 0.55,
-    "citation_precision": 0.64,
-    "faithfulness": 0.91,
-    "llm_context_precision_without_reference": 0.81
+    "citation_hit": 0.6,
+    "citation_precision": 0.73,
+    "faithfulness": NaN,
+    "llm_context_precision_without_reference": NaN
+  },
+  "hybrid": {
+    "citation_hit": 0.7,
+    "citation_precision": 0.53,
+    "faithfulness": 0.9,
+    "llm_context_precision_without_reference": 0.84
   }
 }

@@ -13,7 +13,7 @@
     "cited": [
       "1706.03762.pdf p.3"
     ],
-    "answer": "The base Transformer model uses six layers in the encoder (and the same six layers in the decoder) and has a model dimension of\u202fd\u2098\u2092\ud835\udcb9\u2091\u2097\u202f=\u202f512\u202f[2]."
+    "answer": "The original \u201cbase\u201d Transformer architecture is built with six identical layers in the encoder (and the same number in the decoder) and all sub\u2011layers produce representations of dimension\u202fd\u2098\u2092\ud835\udcb9\u2091\u2097\u202f=\u202f512\u202f[2]."
   },
   {
     "question": "What are the two unsupervised pre-training tasks used by BERT, and what percentage of WordPiece tokens are selected for masking?",
@@ -22,7 +22,7 @@
       "1907.11692.pdf p.2",
       "1810.04805.pdf p.4"
     ],
-    "answer": "BERT is pretrained with two unsupervised objectives: a masked language\u2011modeling task (MLM) and a next\u2011sentence\u2011prediction task\u202f[2]. During MLM, 15\u202f% of the WordPiece tokens in each sequence are chosen at random to be masked\u202f[2][4]."
+    "answer": "BERT is pretrained with two unsupervised objectives: a masked language\u2011modeling task and a next\u2011sentence\u2011prediction task\u202f[2]. In both the original BERT paper and the later description, 15\u202f% of the WordPiece tokens in each input sequence are chosen at random to be masked\u202f[2][4]."
   },
   {
     "question": "How does BERT handle the 15% of tokens chosen during masked language model pre-training?",
@@ -31,7 +31,7 @@
       "1907.11692.pdf p.2",
       "1810.04805.pdf p.4"
     ],
-    "answer": "BERT first samples 15\u202f% of the tokens in each input sequence at random. For each selected token it then applies a three\u2011way replacement rule: 80\u202f% of the time the token is swapped for the special\u202f[MASK] token, 10\u202f% of the time it is left unchanged, and the remaining 10\u202f% of the time it is replaced by a randomly chosen vocabulary token. The model is trained to predict the original token at those positions with a cross\u2011entropy loss.\u202f[1][4]"
+    "answer": "BERT first uniformly samples 15\u202f% of the tokens in each input sequence. For each selected token it then applies three possible replacements: 80\u202f% of the time the token is swapped for the special\u202f[MASK] token, 10\u202f% of the time it is left unchanged, and the remaining 10\u202f% of the time it is replaced by a randomly chosen vocabulary token. The model is trained with a cross\u2011entropy loss to predict the original token at those positions.\u202f[1][4]"
   },
   {
     "question": "What are the four main pretraining changes RoBERTa makes compared to the original BERT setup?",
@@ -39,39 +39,34 @@
     "cited": [
       "1907.11692.pdf p.6"
     ],
-    "answer": "RoBERTa modifies the original BERT pre\u2011training recipe in four key ways:  \n\n1. **Dynamic masking** \u2013 the masking pattern is regenerated for each pass of a sequence instead of being fixed in advance.  \n2. **Training on full sentences and removing the next\u2011sentence\u2011prediction (NSP) loss** \u2013 the model is trained only with the masked\u2011language\u2011model objective on whole sentences.  \n3. **Using much larger mini\u2011batches** during pre\u2011training.  \n4. **Adopting a larger byte\u2011level BPE vocabulary** (a bigger byte\u2011pair\u2011encoding token set).  \n\nThese four changes are described as the components of the \u201cRoBERTa for Robustly optimized BERT approach\u201d\u202f[2]."
+    "answer": "RoBERTa\u2019s pre\u2011training differs from the original BERT recipe in four key ways: it uses **dynamic masking** instead of static masks, it trains on **full sentences and removes the next\u2011sentence\u2011prediction (NSP) loss**, it employs **much larger mini\u2011batches**, and it adopts a **larger byte\u2011level BPE vocabulary**\u202f[2]."
   },
   {
     "question": "How does RoBERTa's dynamic masking differ from the original BERT implementation's static masking?",
-    "labeled": "1907.11692.pdf pages [6]",
-    "cited": [
-      "1907.11692.pdf p.4",
-      "1907.11692.pdf p.6",
-      "1907.11692.pdf p.4",
-      "1907.11692.pdf p.2"
-    ],
-    "answer": "RoBERTa replaces BERT\u2019s original \u201cstatic\u201d masking with a truly \u201cdynamic\u201d masking strategy. In the original BERT implementation the masking pattern is created once during data preprocessing and then reused for the whole training run (the data is duplicated ten times so each sequence is seen with the same mask a few times)\u202f[1][4]. RoBERTa instead generates a new random mask every time a sequence is fed to the model, so the masking pattern changes on each pass through the data\u202f[1][2][3]. This dynamic masking removes the need to reuse the same mask across epochs and has been shown to give at least comparable, often slightly better, downstream performance while also being more efficient\u202f[1][3]."
+    "labeled": "1907.11692.pdf pages [4]",
+    "cited": [],
+    "answer": "RoBERTa replaces BERT\u2019s original \u201cstatic\u201d masking with a truly \u201cdynamic\u201d masking strategy. In the original BERT implementation the masking pattern for each training sentence is created once during data preprocessing and then kept fixed for the whole training run (the mask is only varied by duplicating the data a few times)\u30104\u3011. RoBERTa instead generates a new random mask every time a sequence is fed to the model, so the masking pattern changes on each pass through the data\u30101\u3011\u30103\u3011. This dynamic masking removes the need to duplicate data and yields slightly better or comparable downstream performance while also improving training efficiency\u30101\u3011\u30105\u3011."
   },
   {
     "question": "What is the default pooling strategy in SBERT, and what two other pooling strategies were evaluated?",
-    "labeled": "1908.10084.pdf pages [3]",
+    "labeled": "1908.10084.pdf pages [3, 7]",
     "cited": [],
-    "answer": "The default pooling strategy in SBERT is **MEAN**. The authors also evaluated two alternative pooling strategies: using the **CLS\u2011token output** and a **max\u2011over\u2011time (MAX) pooling** of the token vectors\u30102\u2020L1-L4\u3011\u30101\u2020L4-L5\u3011."
+    "answer": "The default pooling strategy used in SBERT is the **MEAN** pooling of all output vectors. In addition to MEAN, the authors evaluated two other pooling strategies: using the **CLS\u2011token output** and a **MAX\u2011over\u2011time** pooling of the output vectors\u30102\u2020L1-L4\u3011\u30101\u2020L5-L6\u3011."
   },
   {
     "question": "How many times faster is finding the most similar sentence pair in 10,000 sentences with SBERT compared to BERT/RoBERTa?",
     "labeled": "1908.10084.pdf pages [1, 2]",
-    "cited": [],
-    "answer": "Finding the most similar pair in a collection of 10\u202f000 sentences takes about 65\u202fhours with BERT/RoBERTa, but only about 5\u202fseconds with SBERT. This corresponds to roughly a\u202f46\u202f800\u2011fold speed\u2011up (65\u202fhours\u202f\u2248\u202f234\u202f000\u202fseconds \u00f7\u202f5\u202fseconds)\u30103\u2020L1-L4\u3011\u30101\u2020L1-L4\u3011."
+    "cited": [
+      "1908.10084.pdf p.2",
+      "1908.10084.pdf p.1"
+    ],
+    "answer": "Finding the most similar pair among 10\u202f000 sentences drops from about\u202f65\u202fhours with BERT/RoBERTa to roughly\u202f5\u202fseconds with SBERT, which is on the order of\u202f46\u202f800\u202ftimes faster\u202f[1][3]."
   },
   {
     "question": "What is the span-corruption unsupervised objective used in T5, including the corruption rate and mean span length?",
     "labeled": "1910.10683.pdf pages [13, 24, 36]",
-    "cited": [
-      "2104.08691.pdf p.3",
-      "1910.10683.pdf p.24"
-    ],
-    "answer": "The T5 pre\u2011training objective is **span\u2011corruption**: a fraction of the input tokens is masked out and replaced by unique sentinel tokens, and the model is trained to reconstruct the original masked spans in the target sequence. In the experiments the masking is applied to **15\u202f% of the tokens** and the masked tokens are grouped into contiguous spans whose **average length is a small constant (e.g., about 3 tokens)**, with other lengths (2,\u202f3,\u202f\u2026) also evaluated\u202f[3][4]."
+    "cited": [],
+    "answer": "The T5 models are pretrained with a **span\u2011corruption** objective: random spans of the input are replaced by unique sentinel tokens and the model is trained to reconstruct the original masked spans in the output. In this setup **15\u202f% of the tokens in each sequence are corrupted**, and the corrupted tokens are grouped into spans whose **average length is a few tokens (e.g., 2\u20133 tokens)**\u30103\u2020L1-L4\u3011\u30104\u2020L1-L5\u3011."
   },
   {
     "question": "How does T5 format classification and translation tasks so they share the same text-to-text model and training objective?",
@@ -80,77 +75,6 @@
       "1910.10683.pdf p.3",
       "1910.10683.pdf p.8"
     ],
-    "answer": "T5 treats every NLP problem as a \u201ctext\u2011to\u2011text\u201d task: the model always receives a string of tokens as input and is trained to generate a string of tokens as output.  For translation, the input is prefixed with a task description such as \u201ctranslate English to German:\u201d followed by the source sentence, and the target output is the translated sentence\u202f[5].  For classification, the input is similarly prefixed with a task label (e.g., \u201cmnli:\u201d) and the model is trained to generate a single word that names the class (e.g., \u201centailment\u201d, \u201ccontradiction\u201d, or \u201cneutral\u201d)\u202f[5].  Because both kinds of tasks are expressed as conditional text generation, T5 can use the same encoder\u2011decoder architecture, loss function (maximum\u2011likelihood training with teacher forcing), and hyper\u2011parameters for all tasks\u202f[1][5]."
-  },
-  {
-    "question": "How does compute-efficient training allocate a fixed compute budget across model size, batch size, and serial steps in neural language models?",
-    "labeled": "2001.08361.pdf pages [3, 4, 16]",
-    "cited": [
-      "2001.08361.pdf p.4",
-      "2001.08361.pdf p.20",
-      "2001.08361.pdf p.16"
-    ],
-    "answer": "Compute\u2011efficient training puts almost all of a fixed FLOP budget into making the model larger, while using the remaining budget to raise the batch size and keeping the number of serial parameter\u2011update steps essentially constant.  In the optimal regime the bulk of the extra compute is spent on additional non\u2011embedding parameters\u202fN; only a modest increase in data (or tokens) is needed, and that extra data is used mainly to enable larger batches, which can be parallelised.  The number of training steps grows only very slowly with compute and can be treated as nearly fixed\u202f[1][5].  This allocation yields the compute\u2011efficient frontier in which model size is the dominant factor, batch size scales with the critical batch size\u202fB\u208dcrit\u208e, and serial steps contribute only a negligible fraction of the total compute\u202f[4][5]."
-  },
-  {
-    "question": "How is non-embedding training compute C estimated per training token in terms of parameter count N?",
-    "labeled": "2001.08361.pdf pages [7]",
-    "cited": [],
-    "answer": "The non\u2011embedding training compute is estimated as roughly six times the number of model parameters per token, i.e.  \n\n**C\u202f\u2248\u202f6\u202fN floating\u2011point operations per training token**\u30102\u3011."
-  },
-  {
-    "question": "How does REALM avoid the cold-start problem when training the knowledge retriever and knowledge-augmented encoder?",
-    "labeled": "2002.08909.pdf pages [6]",
-    "cited": [
-      "2002.08909.pdf p.5"
-    ],
-    "answer": "REALM mitigates the cold\u2011start issue by \u201cwarm\u2011starting\u2019\u2019 both components before joint training.  The retriever\u2019s input and document encoders (Embedinput and\u202fEmbeddoc) are first trained on the Inverse Cloze Task, which teaches the model to retrieve the source document of a given sentence.  Meanwhile, the knowledge\u2011augmented encoder is initialized from a pretrained BERT\u2011base model.  These warm\u2011starts give the retriever useful embeddings and the encoder a strong language\u2011understanding foundation, preventing the early\u2011training collapse where the retriever receives no meaningful gradient.\u202f[1]"
-  },
-  {
-    "question": "Why does REALM asynchronously refresh the MIPS index during pre-training, and roughly how often does a refresh happen?",
-    "labeled": "2002.08909.pdf pages [5, 8]",
-    "cited": [
-      "2002.08909.pdf p.4",
-      "2002.08909.pdf p.8"
-    ],
-    "answer": "REALM refreshes the MIPS index asynchronously so that the retriever can keep using a relatively up\u2011to\u2011date set of document embeddings while the main trainer continues to update the model parameters.  By rebuilding the index in the background and swapping it in once it is ready, the system avoids a large pause in training, limits the staleness of the top\u2011k documents used for gradient computation, and thereby yields stable optimization and a more consistent learning signal for the latent\u2011variable retrieval task [1][2].  In practice the index is rebuilt roughly once every 500 training steps during pre\u2011training [2]."
-  },
-  {
-    "question": "How does DPR construct in-batch negatives during mini-batch training of the question and passage encoders?",
-    "labeled": "2004.04906.pdf pages [3, 4]",
-    "cited": [],
-    "answer": "During mini\u2011batch training DPR embeds all\u202fB\u202fquestions and their\u202fB\u202fassociated positive passages in the same batch. It then forms a similarity matrix\u202fS\u202f=\u202fQ\u202fP\u1d40, where each row contains the scores of one question against all\u202fB\u202fpassages. The diagonal entry (i\u202f=\u202fj) is taken as the positive pair, while every off\u2011diagonal entry (i\u202f\u2260\u202fj) is treated as a negative. Thus each question is trained with\u202fB\u202f\u2212\u202f1 in\u2011batch negative passages, which are the gold passages of the other questions in the batch\u30101\u2020L1-L7\u3011\u30104\u2020L1-L7\u3011."
-  },
-  {
-    "question": "Into what passage length and format does DPR split Wikipedia articles for indexing?",
-    "labeled": "2004.04906.pdf pages [4]",
-    "cited": [],
-    "answer": "DPR indexes Wikipedia by chopping each article into a series of fixed\u2011length passages that are 100\u202fwords long.\u202fEach passage is prefixed with the article\u2019s title followed by an\u202f[SEP]\u202ftoken before being stored in the index\u30101\u3011."
-  },
-  {
-    "question": "What is the difference between RAG-Sequence and RAG-Token in how they marginalize over retrieved documents?",
-    "labeled": "2005.11401.pdf pages [3]",
-    "cited": [],
-    "answer": "RAG\u2011Sequence treats the retrieved set as a single latent variable: the same document (chosen from the top\u2011K retrieved) is used to generate the entire output sequence, and the sequence probability \\(p(y|x)\\) is obtained by marginalizing over the K documents after the generator has produced a full\u2011sequence probability for each one\u30101\u3011.  \n\nRAG\u2011Token, in contrast, allows a different latent document to be selected for each target token. For every token the generator computes a distribution conditioned on each of the K retrieved documents, and then marginalizes across the documents at each time step, so the answer can draw content from multiple documents token\u2011by\u2011token\u30102\u3011."
-  },
-  {
-    "question": "Which components of RAG are fine-tuned during training, and why is the document encoder kept fixed?",
-    "labeled": "2005.11401.pdf pages [3, 4]",
-    "cited": [],
-    "answer": "During training the RAG system fine\u2011tunes only the query encoder (BERTq) and the sequence\u2011to\u2011sequence generator (BART). The document encoder (and its index) is left unchanged because updating it would be computationally expensive\u2014it requires periodically rebuilding the document index\u2014and the authors found that keeping it fixed does not hurt performance, so it is unnecessary to fine\u2011tune it for strong results\u30101\u3011."
-  },
-  {
-    "question": "Which LoRA rank values were compared on WikiSQL and MultiNLI?",
-    "labeled": "2106.09685.pdf pages [10]",
-    "cited": [
-      "2106.09685.pdf p.10"
-    ],
-    "answer": "The experiments varied the LoRA rank\u202fr over the values\u202f1,\u202f2,\u202f4,\u202f8\u202fand\u202f64 for both WikiSQL and MultiNLI\u202f[1]."
-  },
-  {
-    "question": "How does QLoRA make it possible to finetune a 65B model on a single GPU?",
-    "labeled": "2305.14314.pdf pages [1, 2, 6]",
-    "cited": [],
-    "answer": "QLoRA enables finetuning a 65\u202fbillion\u2011parameter model on a single GPU by drastically shrinking the memory needed to store and train the model. It does this through three key innovations:  \n\n1. **4\u2011bit NormalFloat (NF4) quantization** \u2013 the pretrained weights are stored in a new 4\u2011bit data type that is information\u2011theoretically optimal for normally distributed weights, cutting the weight\u2011storage size by more than an order of magnitude\u30104\u3011.  \n2. **Double Quantization** \u2013 the quantization constants themselves are also quantized, further reducing the average memory footprint\u30102\u3011.  \n3. **Paged Optimizers** \u2013 optimizer states are paged in and out of GPU memory, preventing the memory spikes that normally occur during gradient checkpointing and allowing the training of very large models on limited GPU RAM\u30102\u3011\u30105\u3011.  \n\nTogether with back\u2011propagation through the frozen, 4\u2011bit quantized model into low\u2011rank LoRA adapters, these techniques shrink the memory requirement from >\u202f780\u202fGB to <\u202f48\u202fGB, making it possible to finetune a 65\u202fB model on a single 48\u202fGB GPU without losing the performance of full 16\u2011bit finetuning\u30101\u3011\u30102\u3011."
+    "answer": "T5 treats every NLP problem as a \u201ctext\u2011to\u2011text\u201d problem.  For any task it first prepends a short, task\u2011specific textual prefix to the input string and then asks the same encoder\u2011decoder model to generate an output string.  In translation the prefix tells the model what language pair to use, e.g.\u202f\u201ctranslate English to German:\u202fThat is good.\u201d and the target is the translated sentence (\u201cDas ist gut.\u201d).  In classification the prefix identifies the task (such as \u201cmnli:\u201d or \u201csentiment:\u201d) and the model is trained to emit a single word that names the class (e.g., \u201centailment\u201d, \u201ccontradiction\u201d, \u201cneutral\u201d).  Because both kinds of inputs and outputs are plain text, the same model architecture, loss (maximum\u2011likelihood teacher\u2011forcing) and training procedure can be applied to both translation and classification tasks\u202f[5][1]."
   }
 ]
