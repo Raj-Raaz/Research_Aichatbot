@@ -14,9 +14,10 @@ def init_cache() -> None:
             CACHE_COLLECTION,
             vectors_config=models.VectorParams(
                 size=DENSE_SIZE,
-                distance=models.Distance.COSINE
+                distance=models.Distance.COSINE,
             ),
         )
+
 
 def lookup(question: str) -> dict | None:
     init_cache()
@@ -25,7 +26,7 @@ def lookup(question: str) -> dict | None:
         CACHE_COLLECTION,
         query=embed_dense(question),
         limit=1,
-        with_payload=True
+        with_payload=True,
     )
 
     if not result.points or result.points[0].score < CACHE_THRESHOLD:
@@ -36,15 +37,23 @@ def lookup(question: str) -> dict | None:
     return {
         **best.payload["result"],
         "cached": True,
-        "similarity": best.score
+        "similarity": best.score,
     }
 
+
 def store(question: str, result: dict) -> None:
+    init_cache()
+
     point = models.PointStruct(
         id=str(uuid.uuid4()),
         vector=embed_dense(question),
-        payload={"question": question, "result": result, "created_at": time.time()},
+        payload={
+            "question": question,
+            "result": result,
+            "created_at": time.time(),
+        },
     )
+
     client.upsert(CACHE_COLLECTION, [point])
 
 
