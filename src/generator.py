@@ -64,6 +64,7 @@ def answer(question: str, use_cache: bool = True, use_reranker: bool = USE_RERAN
         store(question, result)
     return result
 
+
 if __name__ == "__main__":
     import sys
     import time

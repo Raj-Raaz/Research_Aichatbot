@@ -31,10 +31,7 @@ for item in questions:
         fresh_times.append(fresh_time)
         cached_times.append(cached_time)
 
-        print(
-            f"Fresh: {fresh_time:.3f}s | "
-            f"Cached: {cached_time:.3f}s"
-        )
+        print(f"Fresh: {fresh_time:.3f}s | Cached: {cached_time:.3f}s")
 
 if fresh_times:
     fresh_avg = mean(fresh_times)
