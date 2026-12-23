@@ -1,147 +1,214 @@
-<div align="center">
+rag-arXiv — Research Paper Assistant
 
-# Research Paper Assistant
+A retrieval-augmented generation (RAG) backend for asking technical questions about machine learning, NLP, and large language model research papers. It retrieves relevant passages from a collection of 50 arXiv papers and generates answers with source citations, PDF page numbers, and bounding-box metadata.
 
-**Ask questions across 50 arXiv fine-tuning papers and get answers with page-level, highlighted citations.**
+The project combines hybrid retrieval, optional cross-encoder reranking, and semantic caching. It is served through FastAPI and runs locally using Docker Compose.
 
-[![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Qdrant](https://img.shields.io/badge/Vector_DB-Qdrant-D91F26?style=for-the-badge)](https://qdrant.tech/)
+Features
 
-</div>
+- PDF processing: column-aware text extraction, reference-section filtering, chunking, and page-level metadata using PyMuPDF.
+- Hybrid retrieval: dense BGE embeddings and sparse BM25 search, combined using Reciprocal Rank Fusion (RRF) in Qdrant.
+- Optional reranking: BGE cross-encoder reranks the top 30 candidates and selects the top 5 passages.
+- Grounded generation: GPT-OSS 120B through Groq, with source citations and prompt-based abstention when evidence is insufficient.
+- Semantic cache: stores eligible cited answers in a separate Qdrant collection and matches similar questions using cosine similarity.
+- API and reliability: Pydantic request validation, health/readiness endpoints, latency tracking, request timeouts, retries, and error handling.
+- Evaluation and CI: retrieval and generation benchmarks, cache performance measurement, automated tests, Ruff, and GitHub Actions.
 
----
+Architecture
 
-## Overview
+flowchart TD
+    subgraph Indexing[Document indexing]
+        PDF[Research PDFs] --> Parse[PDF extraction and chunking]
+        Parse --> Embed[Dense BGE and sparse BM25 embeddings]
+        Embed --> Papers[(Qdrant: papers)]
+    end
 
-Research Paper Assistant is a retrieval-augmented generation (RAG) application for exploring a local collection of research papers. It combines dense and sparse retrieval, semantic caching, and citation validation so every answer can be traced back to the exact page and highlighted text that supports it.
+    User[User question] --> API[FastAPI]
+    API --> CacheSearch[Semantic cache lookup]
+    CacheSearch --> Cache[(Qdrant: answer_cache)]
+    CacheSearch --> Hit{Cache hit?}
+    Hit -->|Yes| Result[Answer and citations]
+    Hit -->|No| Retrieval[Hybrid retrieval with RRF]
+    Papers --> Retrieval
+    Retrieval --> Ranking[Optional cross-encoder reranking]
+    Ranking --> Context[Top 5 passages]
+    Context --> LLM[Groq: GPT-OSS 120B]
+    LLM --> Citations[Citation extraction]
+    Citations --> Result
+    Citations -->|Eligible response| Cache
 
-## Contents
+The document index stores dense and sparse vectors alongside the paper filename, text, page number, and bounding boxes. On a cache miss, the retrieval pipeline supplies the selected passages to the LLM. Valid citation markers are mapped back to the retrieved passages in the response.
 
-- [Features](#features)
-- [Architecture](#architecture)
-- [Evaluation](#evaluation)
-- [Design decisions](#design-decisions)
-- [Quick start](#quick-start)
-- [Limitations and future work](#limitations-and-future-work)
+Technology stack
 
-## Features
+Component	Technology
+Language	Python 3.12
+API	FastAPI, Pydantic, Uvicorn
+PDF processing	PyMuPDF
+Dense embeddings	FastEmbed, BAAI/bge-small-en-v1.5
+Sparse retrieval	Qdrant/bm25
+Vector database	Qdrant
+Reranker	BAAI/bge-reranker-base
+LLM	Groq, openai/gpt-oss-120b
+Evaluation	RAGAS, custom retrieval and latency scripts
+Testing and CI	pytest, Ruff, GitHub Actions
+Containerization	Docker, Docker Compose
 
-| Capability | What it does |
-| --- | --- |
-| **Layout-aware PDF parsing** | Uses PyMuPDF text blocks and bounding boxes, restores two-column reading order, removes margin noise, and cleans ligatures and hyphenation. |
-| **Hybrid retrieval** | Combines dense BGE-small embeddings and sparse BM25 vectors in one Qdrant collection with Reciprocal Rank Fusion. |
-| **Verifiable citations** | Parses and validates citation markers, then maps each citation to its source paper, page, and bounding box. |
-| **Semantic cache** | Answers repeated or paraphrased questions from Qdrant without calling the LLM again. |
-| **Evaluation** | Measures retrieval quality with Hit@5 and MRR, generation quality with Ragas, and citation quality with custom metrics. |
-| **Optional reranking** | Supports a cross-encoder reranker, disabled by default because it did not improve this benchmark. |
+Evaluation
 
-## Architecture
+Retrieval quality
 
-```text
-PDF
-  -> PyMuPDF blocks (text + bbox)
-  -> column ordering
-  -> chunks (page + bbox preserved)
-  -> dense + BM25 vectors
-  -> Qdrant
+The retrieval benchmark contains 60 questions covering all 50 research papers. Each question has a labeled paper and relevant PDF page(s), a reference answer, and a question category.
 
-Question
-  -> semantic cache -- hit --> cached answer
-  -> hybrid search (dense + BM25, RRF)
-  -> top 5 chunks
-  -> LLM answer with [n] citations
-  -> citation validation
-  -> page + bbox highlighting in Streamlit
-```
+Retrieval method	Hit@5	MRR@5
+Dense	0.70	0.46
+Sparse (BM25)	0.90	0.78
+Hybrid (RRF)	0.90	0.64
+Hybrid + reranking	0.95	0.74
 
-## Evaluation
+Hit@5 measures whether the top five retrieved chunks contain at least one labeled source. MRR@5 measures the reciprocal rank of the first matching chunk, averaged over the questions.
 
-All results come from a hand-written set of 20 questions over the 50 papers. Each question is labeled with the paper and page containing its answer.
+Compared with dense retrieval, hybrid retrieval with reranking increased Hit@5 from 70% to 95% and MRR@5 from 0.46 to 0.74. Sparse retrieval achieved the highest MRR. Hybrid retrieval remains the default; reranking can be enabled when desired.
 
-### Retrieval — top 5
+Answer generation
 
-| Method | Hit@5 | MRR |
-| --- | ---: | ---: |
-| Dense | 0.85 | 0.63 |
-| Sparse (BM25) | 0.95 | 0.85 |
-| Hybrid (RRF) | **1.00** | 0.77 |
-| Hybrid + cross-encoder rerank | 0.95 | **0.78** |
+Preliminary results on the first 10 benchmark questions:
 
-### Generation
+Metric	Hybrid	Hybrid + reranking
+Citation hit rate	0.70	0.60
+Citation precision	0.53	0.73
+RAGAS faithfulness	0.90	N/A
+RAGAS context precision (without reference)	0.84	N/A
 
-| Setup | Faithfulness | Context precision | Citation hit | Citation precision |
-| --- | ---: | ---: | ---: | ---: |
-| Hybrid | 0.91 | 0.84 | 0.55 | **0.79** |
-| Hybrid + rerank | 0.91* | 0.81* | 0.55 | 0.64 |
+One hybrid RAGAS job timed out, and the reranked run did not return valid RAGAS scores. The available RAGAS averages are therefore preliminary. Citation metrics measure agreement with labeled paper/page references, not claim-level entailment. Saved generation outputs are available in eval/.
 
-\*Average over the judge calls that succeeded; 6 of 40 calls failed during the rerank run.
+Semantic cache performance
 
-### Semantic cache
+After investigating Qdrant connectivity latency and verifying the local IPv4 connection, a repeated-question benchmark produced the following results:
 
-The threshold was tuned on five paraphrase pairs and five near-miss pairs.
+Metric	Result
+Average uncached response	1.152 s
+Average cached response	0.043 s
+Latency reduction	96.23%
+Speedup	26.54x
 
-| Threshold | Paraphrases cached | False hits |
-| ---: | ---: | ---: |
-| 0.92 | 4 of 5 | 2 of 5 |
-| **0.95 (used)** | 2 of 5 | **0 of 5** |
+This benchmark measures direct application-function calls on three successful cached/uncached pairs out of five attempted questions. It excludes cache population time and does not represent HTTP load testing or paraphrased-query cache accuracy. The evaluation dataset is AI-curated from the source PDFs, not an independently human-validated benchmark.
 
-| Request type | Typical latency |
-| --- | ---: |
-| Fresh answer | 8–9 s |
-| Cache hit | ~0.02 s |
+Getting started
 
-## Design decisions
+Requirements
 
-- **Hybrid over dense only:** Dense search can miss exact terms such as `1/sqrt(d_k)` or `RAG-Sequence`, while BM25 can miss paraphrases. RRF combines their strengths without comparing incompatible score scales.
-- **Reranker off by default:** It did not improve any metric on this benchmark and adds model-download time and latency.
-- **High cache threshold:** Embeddings may confuse “BERT-base” and “BERT-large” (similarity 0.93), so a wrong cached answer is worse than a cache miss.
-- **Citations preserve bounding boxes:** Every chunk retains the page and bounding box of each source block so the UI can highlight the evidence.
+- Python 3.12 for host-side evaluation and development
+- Docker and Docker Compose
+- A Groq API key
+- Research PDFs in data/papers/
 
-## Quick start
+Clone the repository:
 
-### 1. Configure the API key
+git clone https://github.com/Raj-Raaz/Research_Aichatbot.git
+cd Research_Aichatbot
 
-```bash
-cp .env.example .env
-# Add GROQ_API_KEY to .env
-```
+Create a local .env from .env.example. On PowerShell:
 
-### 2. Start the services
+Copy-Item .env.example .env
 
-```bash
+On Linux or macOS, use cp .env.example .env.
+
+Set the configuration values in .env:
+
+GROQ_API_KEY=your_groq_api_key
+LLM_MODEL=openai/gpt-oss-120b
+QDRANT_URL=http://127.0.0.1:6333
+QDRANT_API_KEY=
+USE_RERANKER=false
+
+Never commit your actual .env file. Docker Compose overrides the Qdrant URL to http://qdrant:6333 inside the API container. A Qdrant API key is not needed for the supplied local instance.
+
+Run with Docker Compose
+
 docker compose up -d --build
-```
 
-### 3. Download and index the papers
+Index the PDFs on the first run:
 
-```bash
-docker compose run --rm api python -m src.download_papers
-docker compose run --rm api python -m src.indexer
-```
+docker compose exec api python -m src.indexer
 
-Open the UI at **http://localhost:8501** and the API documentation at **http://localhost:8000/docs**.
+The first indexing run may take time while the embedding models download and the documents are processed. Qdrant data and model files are stored in Docker volumes. If the paper collection changes, clear the semantic cache manually during maintenance:
 
-Run the evaluation scripts locally with:
+docker compose exec api python -c "from src.cache import clear; clear()"
 
-```bash
+Check the running services:
+
+docker compose ps
+
+Open Swagger UI at http://localhost:8000/docs. Qdrant is available locally at http://127.0.0.1:6333.
+
+To stop the application while retaining its volumes:
+
+docker compose down
+
+API
+
+Method	Endpoint	Description
+GET	/health	Basic service liveness
+GET	/ready	Checks API key configuration and the indexed Qdrant collection
+POST	/ask	Generates or retrieves a cached answer with citations and latency
+
+Example request body for POST /ask:
+
+{
+  "question": "Why does the Transformer use scaled dot-product attention?"
+}
+
+The response includes answer, citations, cached, similarity, and latency_ms. Each citation contains the source paper filename, PDF page, text, and bounding-box metadata. Invalid questions and service failures return appropriate HTTP error codes.
+
+Development and evaluation
+
+Create and activate a Python environment on Windows:
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+
+Run checks before committing:
+
+ruff check .
+ruff format --check .
+python -m pytest -v
+
+The CI workflow checks linting and formatting, runs tests, builds the Docker image, and smoke-tests the health endpoint. The offline tests cover API validation, liveness, and citation extraction; they do not require live Groq or Qdrant access.
+
+With the local Qdrant service running and the papers indexed, reproduce the benchmarks:
+
 python -m eval.retrieval_eval
-python -m eval.generation_eval
-```
+python -m eval.generation_eval hybrid 10
+python -m eval.generation_eval rerank 10
+python -m eval.tune_cache
+python -m eval.benchmark
 
-## Limitations and future work
+Omit the 10 argument to evaluate the full 60-question dataset for generation. Generation evaluation consumes Groq quota, including LLM judging calls, and may require additional time depending on rate limits. Raw scores and outputs are written to eval/ by the generation script.
 
-- The benchmark has only 20 questions, so small differences are noisy. Many questions contain exact technical terms, which favors keyword search.
-- Citation hit (0.55) is strict: only the labeled page counts, so a correct citation from another page is marked wrong.
-- The Ragas judge may be the same model as the generator, which can inflate faithfulness.
-- Text after the “References” heading, including appendices, is not indexed.
-- Tables and equations are extracted as plain text.
+Repository structure
 
----
+Research_Aichatbot/
+├── .github/workflows/       # Continuous integration
+├── data/papers/             # Research PDF corpus
+├── src/                     # PDF parsing, indexing, retrieval, generation and cache
+├── eval/                    # Benchmark questions, evaluation scripts and results
+├── tests/                   # API and citation tests
+├── api.py                   # FastAPI entry point
+├── dockerfile
+├── docker-compose.yml
+├── requirements.txt
+├── requirements-dev.txt
+├── pyproject.toml
+├── .env.example
+├── .gitignore
+├── .dockerignore
+└── README.md
 
-<div align="center">
+Current scope and limitations
 
-Built for faster, more verifiable research-paper exploration.
-
-</div>
+- The system is designed for a fixed research-paper collection. Cache invalidation after document changes is manual.
+- Semantic similarity and valid citation markers do not guarantee factual correctness. Multi-document reasoning and abstention have not been evaluated systematically.
+- The API and Qdrant are bound to localhost for development. Public deployment with HTTPS, authentication, and request limits has not been completed.
+- Continuous integration is implemented; continuous deployment to Oracle Cloud is planned, not yet active.
