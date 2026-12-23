@@ -1,7 +1,7 @@
-from dataclasses import dataclass
-from pathlib import Path
 import re
 import unicodedata
+from dataclasses import dataclass
+from pathlib import Path
 
 import pymupdf
 
@@ -24,6 +24,7 @@ def extract_blocks(pdf_path: Path) -> list[Block]:
             blocks.extend(_sort_columns(page_blocks, page.rect.width))
 
     return blocks
+
 
 def clean_text(text: str) -> str:
     text = unicodedata.normalize("NFKC", " ".join(text.split()))

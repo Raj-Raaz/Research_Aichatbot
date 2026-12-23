@@ -1,2 +1,13 @@
 .env
-.venv
+.venv/
+
+__pycache__/
+*.py[cod]
+
+.pytest_cache/
+.coverage
+htmlcov/
+
+.ruff_cache/
+
+.vscode/

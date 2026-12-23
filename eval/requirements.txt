@@ -1,0 +1,4 @@
+-r ../requirements.txt
+ragas
+langchain-groq
+langchain-community==0.3.30

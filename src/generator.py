@@ -1,16 +1,9 @@
-import os
-
-from dotenv import load_dotenv
 from groq import Groq
 
 from src.cache import lookup, store
 from src.citations import extract_citations
 from src.config import FINAL_K, LLM_MODEL, RETRIEVE_K, USE_RERANKER
-from src.reranker import rerank
 from src.retriever import search
-
-load_dotenv()
-client = Groq(api_key=os.environ["GROQ_API_KEY"])
 
 NOT_FOUND = "I could not find this in the papers."
 
@@ -26,28 +19,27 @@ SYSTEM_PROMPT = (
 def retrieve_context(question: str, use_reranker: bool = USE_RERANKER) -> list[dict]:
     candidates = search(question, "hybrid", limit=RETRIEVE_K)
     if use_reranker:
+        from src.reranker import rerank
+
         return rerank(question, candidates, top_k=FINAL_K)
     return candidates[:FINAL_K]
 
 
 def build_prompt(question: str, hits: list[dict]) -> str:
     sources = "\n\n".join(
-        f"[{i}] ({h['paper']}, page {h['page']})\n{h['text']}"
-        for i, h in enumerate(hits, start=1)
+        f"[{i}] ({h['paper']}, page {h['page']})\n{h['text']}" for i, h in enumerate(hits, start=1)
     )
     return f"Sources:\n\n{sources}\n\nQuestion: {question}"
 
 
-def answer(
-    question: str, use_cache: bool = True, use_reranker: bool = USE_RERANKER
-) -> dict:
+def answer(question: str, use_cache: bool = True, use_reranker: bool = USE_RERANKER) -> dict:
     if use_cache:
         cached = lookup(question)
         if cached:
             return cached
 
     hits = retrieve_context(question, use_reranker)
-    response = client.chat.completions.create(
+    response = Groq().chat.completions.create(
         model=LLM_MODEL,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},

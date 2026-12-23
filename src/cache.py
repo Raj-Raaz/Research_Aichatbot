@@ -1,19 +1,16 @@
 import time
 import uuid
 
-from qdrant_client import QdrantClient, models
+from qdrant_client import models
 
-from src.config import CACHE_COLLECTION, CACHE_THRESHOLD, DENSE_SIZE, QDRANT_URL
+from src.config import CACHE_COLLECTION, CACHE_THRESHOLD, DENSE_SIZE
+from src.db import client
 from src.embeddings import embed_dense
-
-client = QdrantClient(url=QDRANT_URL)
 
 if not client.collection_exists(CACHE_COLLECTION):
     client.create_collection(
         CACHE_COLLECTION,
-        vectors_config=models.VectorParams(
-            size=DENSE_SIZE, distance=models.Distance.COSINE
-        ),
+        vectors_config=models.VectorParams(size=DENSE_SIZE, distance=models.Distance.COSINE),
     )
 
 

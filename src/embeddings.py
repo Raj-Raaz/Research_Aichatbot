@@ -27,5 +27,6 @@ def _to_vector(dense, sparse) -> dict:
         ),
     }
 
+
 def embed_dense(text: str) -> list[float]:
     return next(iter(_dense.query_embed(text))).tolist()

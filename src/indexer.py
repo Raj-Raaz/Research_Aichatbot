@@ -1,13 +1,12 @@
 import uuid
 from pathlib import Path
 
-from qdrant_client import QdrantClient, models
+from qdrant_client import models
 
 from src.chunker import Chunk, chunk_paper
-from src.config import COLLECTION, DENSE_SIZE, PAPERS_DIR, QDRANT_URL
+from src.config import COLLECTION, DENSE_SIZE, PAPERS_DIR
+from src.db import client
 from src.embeddings import embed_documents
-
-client = QdrantClient(url=QDRANT_URL)
 
 
 def create_collection() -> None:
@@ -19,9 +18,7 @@ def create_collection() -> None:
         vectors_config={
             "dense": models.VectorParams(size=DENSE_SIZE, distance=models.Distance.COSINE)
         },
-        sparse_vectors_config={
-            "sparse": models.SparseVectorParams(modifier=models.Modifier.IDF)
-        },
+        sparse_vectors_config={"sparse": models.SparseVectorParams(modifier=models.Modifier.IDF)},
     )
 
 

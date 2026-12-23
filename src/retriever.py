@@ -1,9 +1,8 @@
-from qdrant_client import QdrantClient, models
+from qdrant_client import models
 
-from src.config import COLLECTION, QDRANT_URL
+from src.config import COLLECTION
+from src.db import client
 from src.embeddings import embed_query
-
-client = QdrantClient(url=QDRANT_URL)
 
 
 def search(question: str, mode: str = "hybrid", limit: int = 20) -> list[dict]:
@@ -11,13 +10,19 @@ def search(question: str, mode: str = "hybrid", limit: int = 20) -> list[dict]:
 
     if mode == "dense":
         result = client.query_points(
-            COLLECTION, query=vec["dense"], using="dense",
-            limit=limit, with_payload=True,
+            COLLECTION,
+            query=vec["dense"],
+            using="dense",
+            limit=limit,
+            with_payload=True,
         )
     elif mode == "sparse":
         result = client.query_points(
-            COLLECTION, query=vec["sparse"], using="sparse",
-            limit=limit, with_payload=True,
+            COLLECTION,
+            query=vec["sparse"],
+            using="sparse",
+            limit=limit,
+            with_payload=True,
         )
     else:
         result = client.query_points(
