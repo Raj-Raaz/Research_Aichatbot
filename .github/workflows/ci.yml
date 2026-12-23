@@ -35,3 +35,6 @@ jobs:
 
       - name: Run tests
         run: python -m pytest tests/ -v
+
+      - name: Build Docker image
+        run: docker build -f dockerfile -t rag-arxiv:ci .
