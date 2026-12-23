@@ -4,8 +4,6 @@ from fastapi import FastAPI, HTTPException
 from groq import RateLimitError
 from pydantic import BaseModel, Field
 
-
-
 app = FastAPI(title="Research Paper Assistant")
 
 
@@ -50,12 +48,9 @@ def ask(body: Question) -> dict:
 
     except RateLimitError:
         raise HTTPException(
-            status_code=429,
-            detail="LLM rate limit reached, try again later"
+            status_code=429, detail="LLM rate limit reached, try again later"
         ) from None
 
-    result["latency_ms"] = round(
-        (time.perf_counter() - start) * 1000
-    )
+    result["latency_ms"] = round((time.perf_counter() - start) * 1000)
 
     return result
