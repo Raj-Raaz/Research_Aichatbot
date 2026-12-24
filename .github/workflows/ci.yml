@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: CI/CD Pipeline
 
 "on":
   push:
@@ -50,3 +50,81 @@ jobs:
         run: |
           docker logs rag-api-test || true
           docker rm -f rag-api-test || true
+
+  deploy:
+    name: Deploy to InstaBox
+    needs: test
+    runs-on: ubuntu-latest
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    concurrency:
+      group: production
+      cancel-in-progress: false
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install InstaBox SDK
+        run: python -m pip install instabox-sdk==0.5.20
+
+      - name: Deploy application
+        env:
+          INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}
+          INSTABOX_MACHINE_ID: ${{ secrets.INSTABOX_MACHINE_ID }}
+        run: |
+          python - <<'PY'
+          import os
+
+          from instabox import Client
+
+          client = Client()
+
+          machine_id = os.environ["INSTABOX_MACHINE_ID"]
+          commit = os.environ["GITHUB_SHA"]
+
+          command = f"""
+          set -e
+
+          cd ~/Research_Aichatbot
+
+          echo "Fetching latest code..."
+          git fetch origin main
+
+          if [ "$(git rev-parse origin/main)" != "{commit}" ]; then
+              echo "A newer commit exists. Skipping this deployment."
+              exit 0
+          fi
+
+          git switch main
+          git merge --ff-only {commit}
+
+          test "$(git rev-parse HEAD)" = "{commit}"
+
+          echo "Rebuilding API container..."
+          docker compose up -d --build --no-deps api
+
+          echo "Checking application health..."
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 5 http://127.0.0.1:8000/health
+
+          echo "Checking application readiness..."
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 5 http://127.0.0.1:8000/ready
+
+          echo "Deployment successful!"
+          """
+
+          result = client.machines.exec(
+              machine_id,
+              command,
+              timeout=600,
+          )
+
+          print(result.stdout)
+
+          if result.exit_code != 0:
+              print(result.stderr)
+              raise SystemExit(result.exit_code)
+          PY
