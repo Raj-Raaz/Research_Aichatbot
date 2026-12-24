@@ -131,11 +131,6 @@ def readiness() -> dict[str, str]:
 
 
 @app.get("/", include_in_schema=False)
-def homepage():
-    return FileResponse(Path(__file__).resolve().parent / "frontend" / "index.html")
-
-
-@app.get("/", include_in_schema=False)
 def homepage() -> FileResponse:
     return FileResponse(Path(__file__).resolve().parent / "frontend" / "index.html")
 
