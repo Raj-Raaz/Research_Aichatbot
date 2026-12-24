@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>rag-arXiv | Research Paper Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            font-family: Arial, sans-serif;
+            background: #f6f8fa;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        main {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 4px;
+            font-size: 36px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-top: 0;
+        }
+
+        a {
+            color: #2563eb;
+        }
+
+        .links {
+            margin: 18px 0 24px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: 2px solid #93c5fd;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .ask-button {
+            background: #0f172a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+
+        .ask-button:hover {
+            background: #334155;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        #status {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 14px;
+        }
+
+        #answer {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        #metadata {
+            color: #64748b;
+            font-size: 13px;
+            margin: 16px 0 22px;
+        }
+
+        details {
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        details p {
+            margin: 15px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .highlight-button {
+            background: white;
+            color: #2563eb;
+            border: 1px solid #2563eb;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin: 8px 8px 8px 0;
+            cursor: pointer;
+        }
+
+        .highlight-button:hover {
+            background: #eff6ff;
+        }
+
+        .highlight-image {
+            width: 100%;
+            height: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-top: 12px;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .ask-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <header>
+        <h1>rag-arXiv</h1>
+
+        <p class="subtitle">
+            AI Research Paper Assistant
+        </p>
+
+        <p>
+            Search and analyze a collection of 50 AI research papers.
+        </p>
+
+        <div class="links">
+            <a href="/docs" target="_blank" rel="noopener noreferrer">
+                API Documentation
+            </a>
+
+            |
+
+            <a href="https://github.com/Raj-Raaz/Research_Aichatbot"
+               target="_blank"
+               rel="noopener noreferrer">
+                GitHub
+            </a>
+        </div>
+    </header>
+
+    <section class="card">
+
+        <form id="question-form">
+
+            <label for="question">
+                Ask a research question
+            </label>
+
+            <textarea
+                id="question"
+                minlength="3"
+                maxlength="500"
+                placeholder="What are the limitations of LoRA?"
+                required
+            ></textarea>
+
+            <button
+                id="submit-button"
+                class="ask-button"
+                type="submit"
+            >
+                Ask
+            </button>
+
+        </form>
+
+        <p id="status" role="status" aria-live="polite"></p>
+
+    </section>
+
+    <section id="result" class="card" hidden>
+
+        <h2>Answer</h2>
+
+        <div id="answer"></div>
+
+        <div id="metadata"></div>
+
+        <h3>Sources</h3>
+
+        <div id="citations"></div>
+
+    </section>
+
+    <footer>
+        FastAPI · Qdrant · Hybrid Retrieval · Groq
+    </footer>
+
+</main>
+
+<script>
+
+    const form = document.getElementById("question-form");
+    const button = document.getElementById("submit-button");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+    const citations = document.getElementById("citations");
+
+
+    // Render highlighted PDF pages
+    function addHighlightButtons(details, citation) {
+
+        const pages = [
+            ...new Set(citation.blocks.map(block => block.page))
+        ].sort((a, b) => a - b);
+
+        for (const page of pages) {
+
+            const viewButton = document.createElement("button");
+            const output = document.createElement("div");
+
+            viewButton.type = "button";
+            viewButton.className = "highlight-button";
+            viewButton.textContent = `View highlighted page ${page}`;
+
+            viewButton.addEventListener("click", async () => {
+
+                viewButton.disabled = true;
+                output.textContent = "Loading highlighted page...";
+
+                try {
+
+                    const bboxes = citation.blocks
+                        .filter(block => block.page === page)
+                        .map(block => block.bbox);
+
+                    const response = await fetch("/highlight", {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            paper: citation.paper,
+                            page: page,
+                            bboxes: bboxes
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Unable to render PDF page.");
+                    }
+
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+
+                    const image = document.createElement("img");
+
+                    image.className = "highlight-image";
+                    image.alt = `Highlighted page ${page} of ${citation.paper}`;
+
+                    image.onload = () => {
+                        URL.revokeObjectURL(url);
+                        viewButton.hidden = true;
+                    };
+
+                    image.onerror = () => {
+                        URL.revokeObjectURL(url);
+                        output.textContent = "Unable to load highlighted image.";
+                        viewButton.hidden = false;
+                    };
+
+                    image.src = url;
+
+                    output.replaceChildren(image);
+
+                } catch (error) {
+
+                    output.textContent = error.message;
+
+                } finally {
+
+                    viewButton.disabled = false;
+
+                }
+
+            });
+
+            details.append(viewButton, output);
+
+        }
+
+    }
+
+
+    // Display source citations
+    function renderCitations(items) {
+
+        citations.replaceChildren();
+
+        if (items.length === 0) {
+            citations.textContent = "No source citations available.";
+            return;
+        }
+
+        for (const citation of items) {
+
+            const details = document.createElement("details");
+            const summary = document.createElement("summary");
+            const text = document.createElement("p");
+
+            summary.textContent =
+                `[${citation.number}] ${citation.paper}, page ${citation.page}`;
+
+            text.textContent = citation.text;
+
+            details.append(summary, text);
+
+            addHighlightButtons(details, citation);
+
+            citations.appendChild(details);
+
+        }
+
+    }
+
+
+    // Submit question to FastAPI
+    form.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const question = document
+            .getElementById("question")
+            .value
+            .trim();
+
+        if (question.length < 3 || question.length > 500) {
+            status.textContent = "Question must contain 3–500 characters.";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Searching...";
+
+        status.textContent = "Searching research papers...";
+
+        result.hidden = true;
+        citations.replaceChildren();
+
+        try {
+
+            const response = await fetch("/ask", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    question: question
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    typeof data.detail === "string"
+                        ? data.detail
+                        : "Request failed."
+                );
+            }
+
+            document.getElementById("answer").textContent =
+                data.answer;
+
+            let metadata = `${data.latency_ms} ms | `;
+
+            if (data.cached) {
+
+                metadata += "Cached response";
+
+                if (data.similarity != null) {
+                    metadata +=
+                        ` | Similarity: ${data.similarity.toFixed(2)}`;
+                }
+
+            } else {
+
+                metadata += "Fresh response";
+
+            }
+
+            document.getElementById("metadata").textContent =
+                metadata;
+
+            renderCitations(data.citations);
+
+            result.hidden = false;
+            status.textContent = "";
+
+        } catch (error) {
+
+            status.textContent = error.message;
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Ask";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
+ 

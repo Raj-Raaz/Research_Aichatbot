@@ -1,10 +1,12 @@
 import logging
 import os
 import time
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, Response
 from groq import APIConnectionError, APITimeoutError, RateLimitError
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, FiniteFloat
 
 app = FastAPI(title="Research Paper Assistant")
 
@@ -34,6 +36,14 @@ class Answer(BaseModel):
     cached: bool
     similarity: float | None = None
     latency_ms: int
+
+
+class HighlightRequest(BaseModel):
+    paper: str
+    page: int = Field(ge=1)
+    bboxes: list[tuple[FiniteFloat, FiniteFloat, FiniteFloat, FiniteFloat]] = Field(
+        min_length=1, max_length=40
+    )
 
 
 @app.get("/health")
@@ -118,3 +128,46 @@ def readiness() -> dict[str, str]:
             status_code=503,
             detail="Vector database unavailable",
         ) from None
+
+
+@app.get("/", include_in_schema=False)
+def homepage():
+    return FileResponse(Path(__file__).resolve().parent / "frontend" / "index.html")
+
+
+@app.get("/", include_in_schema=False)
+def homepage() -> FileResponse:
+    return FileResponse(Path(__file__).resolve().parent / "frontend" / "index.html")
+
+
+@app.post("/highlight")
+def highlight(body: HighlightRequest):
+    import pymupdf
+
+    from src.config import PAPERS_DIR
+    from src.highlight import render_page
+
+    papers_dir = PAPERS_DIR.resolve()
+    pdf_path = (papers_dir / body.paper).resolve()
+
+    if pdf_path.parent != papers_dir or pdf_path.suffix.lower() != ".pdf":
+        raise HTTPException(status_code=400, detail="Invalid PDF path")
+
+    if not pdf_path.is_file():
+        raise HTTPException(status_code=404, detail="Paper not found")
+
+    with pymupdf.open(pdf_path) as doc:
+        if body.page > len(doc):
+            raise HTTPException(status_code=400, detail="Invalid page number")
+
+    for x0, y0, x1, y1 in body.bboxes:
+        if x0 >= x1 or y0 >= y1:
+            raise HTTPException(status_code=400, detail="Invalid bounding box")
+
+    image = render_page(
+        pdf_path,
+        body.page,
+        [list(box) for box in body.bboxes],
+    )
+
+    return Response(content=image, media_type="image/png")
