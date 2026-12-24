@@ -51,7 +51,8 @@ def answer(question: str, use_cache: bool = True, use_reranker: bool = USE_RERAN
         temperature=0,
     )
 
-    text = response.choices[0].message.content
+    text = response.choices[0].message.content or ""
+    text = text.replace("【", "[").replace("】", "]")
 
     result = {
         "answer": text,
